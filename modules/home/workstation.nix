@@ -166,6 +166,7 @@ in
       llmAgentPackages.agent-browser
       llmAgentPackages.claude-code
       llmAgentPackages.codex
+      llmAgentPackages.opencode2
       llmAgentPackages.skills
       git-split-diffs.packages.${system}.git-split-diffs
     ]
