@@ -167,6 +167,7 @@ in
       llmAgentPackages.claude-code
       llmAgentPackages.codex
       llmAgentPackages.opencode2
+      llmAgentPackages.antigravity-cli
       llmAgentPackages.skills
       git-split-diffs.packages.${system}.git-split-diffs
     ]
