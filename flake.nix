@@ -29,11 +29,6 @@
       url = "github:sudosubin/nix-skills";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    git-split-diffs = {
-      url = "github:turtlebasket/git-split-diffs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -44,7 +39,6 @@
       satellite-nvim,
       llm-agents,
       nix-skills,
-      git-split-diffs,
       ...
     }:
     let
@@ -104,7 +98,6 @@
               config
               llm-agents
               nix-skills
-              git-split-diffs
               nixvim
               satellite-nvim
               lib

@@ -2,7 +2,6 @@
   config,
   llm-agents,
   nix-skills,
-  git-split-diffs,
   nixvim,
   satellite-nvim,
   lib,
@@ -13,20 +12,23 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   llmAgentPackages = llm-agents.packages.${system};
   nixSkills = nix-skills.skills.${system};
-  gitSplitDiffsLesskey = pkgs.writeText "git-split-diffs-lesskey" ''
-    #command
-    f  forw-search \^ ■■ \n
-    F  back-search \^ ■■ \n
-  '';
-  gitSplitDiffsLess = pkgs.less.overrideAttrs (oldAttrs: {
-    pname = "git-split-diffs-less";
-    postPatch = (oldAttrs.postPatch or "") + ''
-      substituteInPlace command.c \
-        --replace-fail \
-          'multi_search(cbuf, (int) number, 0);' \
-          'multi_search(cbuf, (int) number, strcmp(cbuf, "^ ■■ ") == 0);'
+  # revdiff is a TUI, not a stream pager: it only parses stdin as a multi-file
+  # diff when the input is uncoloured, and it opens even when there is nothing
+  # to show. Strip git's colour codes and skip empty output.
+  revdiffPager = pkgs.writeShellApplication {
+    name = "git-revdiff-pager";
+    runtimeInputs = [
+      pkgs.gnused
+      pkgs.revdiff
+    ];
+    text = ''
+      input=$(mktemp)
+      trap 'rm -f "$input"' EXIT
+      sed -E 's/\x1b\[[0-9;]*[mK]//g' >"$input"
+      [ -s "$input" ] || exit 0
+      revdiff --stdin "$@" <"$input"
     '';
-  });
+  };
 
   agentSkillTargets = {
     universal = ".agents/skills";
@@ -92,6 +94,18 @@ in
 
   home.file = agentSkillFiles;
 
+  xdg.configFile."revdiff/config".text = ''
+    [Application Options]
+    theme = auto
+    auto-theme-dark = revdiff
+    auto-theme-light = catppuccin-latte
+    line-numbers = true
+    word-diff = true
+    vim-motion = true
+    start-at-change = true
+    cross-file-hunks = true
+  '';
+
   programs.git = {
     enable = true;
     lfs.enable = true;
@@ -113,9 +127,10 @@ in
           "ssh://git@github.com:22/**"
         ];
     settings = {
-      core.pager =
-        "git-split-diffs --color "
-        + lib.escapeShellArg "--pager=${gitSplitDiffsLess}/bin/less --lesskey-src=${gitSplitDiffsLesskey} -c -A -G -j2 -+LFX";
+      pager = {
+        diff = lib.getExe revdiffPager;
+        show = lib.getExe revdiffPager;
+      };
       credential = {
         "https://gist.github.com".helper = [
           ""
@@ -126,14 +141,10 @@ in
           "${pkgs.gh}/bin/gh auth git-credential"
         ];
       };
-      split-diffs.theme-name = "auto";
     };
   };
 
-  programs.less = {
-    enable = true;
-    package = gitSplitDiffsLess;
-  };
+  programs.less.enable = true;
 
   home.packages =
     let
@@ -169,7 +180,7 @@ in
       llmAgentPackages.opencode2
       llmAgentPackages.antigravity-cli
       llmAgentPackages.skills
-      git-split-diffs.packages.${system}.git-split-diffs
+      pkgs.revdiff
     ]
     ++ nixpkgsPackages;
 }

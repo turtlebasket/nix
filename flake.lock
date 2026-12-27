@@ -71,26 +71,6 @@
         "type": "github"
       }
     },
-    "git-split-diffs": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792625866,
-        "narHash": "sha256-vNdTv2TG703AY5d1DLqU3ewz0GYYL/4TXytMpS2S0B0=",
-        "owner": "turtlebasket",
-        "repo": "git-split-diffs",
-        "rev": "f7950040b1d1a72819786deaf35fd42e122873d7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "turtlebasket",
-        "repo": "git-split-diffs",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -222,7 +202,6 @@
     },
     "root": {
       "inputs": {
-        "git-split-diffs": "git-split-diffs",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "nix-skills": "nix-skills",
